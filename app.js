@@ -770,10 +770,13 @@
     }
 
     function formatAccountingAmount(value, currency) {
+        return (currency === "USD" ? "US$ " : "Bs. ") + formatAccountingNumber(value);
+    }
+
+    function formatAccountingNumber(value) {
         const amount = Number(value);
-        const formatted = (Number.isFinite(amount) ? amount : 0)
+        return (Number.isFinite(amount) ? amount : 0)
             .toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        return (currency === "USD" ? "US$ " : "Bs. ") + formatted;
     }
 
     function amountInRecordCurrency(record) {
@@ -816,14 +819,14 @@
             }
         });
 
-        document.getElementById("accounting-income-bs").textContent = formatAccountingAmount(totals.incomeBs, "Bs.");
-        document.getElementById("accounting-expense-bs").textContent = formatAccountingAmount(totals.expenseBs, "Bs.");
+        document.getElementById("accounting-income-bs").textContent = formatAccountingNumber(totals.incomeBs);
+        document.getElementById("accounting-expense-bs").textContent = formatAccountingNumber(totals.expenseBs);
         document.getElementById("accounting-balance-bs").textContent =
-            formatAccountingAmount(totals.incomeBs - totals.expenseBs, "Bs.");
-        document.getElementById("accounting-income-usd").textContent = formatAccountingAmount(totals.incomeUsd, "USD");
-        document.getElementById("accounting-expense-usd").textContent = formatAccountingAmount(totals.expenseUsd, "USD");
+            formatAccountingNumber(totals.incomeBs - totals.expenseBs);
+        document.getElementById("accounting-income-usd").textContent = formatAccountingNumber(totals.incomeUsd);
+        document.getElementById("accounting-expense-usd").textContent = formatAccountingNumber(totals.expenseUsd);
         document.getElementById("accounting-balance-usd").textContent =
-            formatAccountingAmount(totals.incomeUsd - totals.expenseUsd, "USD");
+            formatAccountingNumber(totals.incomeUsd - totals.expenseUsd);
         document.getElementById("accounting-record-count").textContent = String(records.length);
     }
 
@@ -925,9 +928,8 @@
         renderAccountingReport(accountingReportName, records);
     }
 
-    function accountingReportValue(record, amount) {
-        const currency = record.moneda === "USD" ? "USD" : "Bs.";
-        return formatAccountingAmount(amount, currency);
+    function accountingReportValue(amount) {
+        return formatAccountingNumber(amount);
     }
 
     function renderAccountingReport(reportName, sourceRecords) {
@@ -943,7 +945,7 @@
 
         if (reportName === "control") {
             reportTitle.textContent = "Control de registro";
-            headers = ["ID", "Fecha", "Descripción", "Cantidad", "Monto", "Moneda", "Tasa BCV", "Método", "Tipo de pago", "Servicio", "Monto Total USD", "Observaciones"];
+            headers = ["ID", "Fecha", "Descripción", "Cantidad", "Monto (Bs./USD)", "Moneda", "Tasa BCV", "Método", "Tipo de pago", "Servicio", "Monto Total USD", "Observaciones"];
             rows = records.map(function (record) {
                 return {
                     record: record,
@@ -952,13 +954,13 @@
                         formatReportDate(accountingDate(record)),
                         record.descripcion,
                         record.cantidad,
-                        accountingReportValue(record, amountInRecordCurrency(record)),
+                        accountingReportValue(amountInRecordCurrency(record)),
                         record.moneda,
                         record.tasa_bcv,
                         record.metodo_pago,
                         record.tipo_pago,
                         record.tipo_servicio,
-                        formatAccountingAmount(amountInUSD(record), "USD"),
+                        formatAccountingNumber(amountInUSD(record)),
                         record.observaciones
                     ]
                 };
@@ -986,14 +988,14 @@
                     index = isBs ? (isCash ? 4 : 5) : (isCash ? 6 : 7);
                 }
                 dailyTotals[index] += amount;
-                values[index] = formatAccountingAmount(amount, isBs ? "Bs." : "USD");
+                values[index] = formatAccountingNumber(amount);
                 return {
                     values: [formatReportDate(accountingDate(record)), record.descripcion, record.cantidad]
                         .concat(values, [record.observaciones])
                 };
             });
             footerValues = ["TOTAL", "", ""].concat(dailyTotals.map(function (amount, index) {
-                return formatAccountingAmount(amount, index < 2 || (index >= 4 && index < 6) ? "Bs." : "USD");
+                return formatAccountingNumber(amount);
             }), [""]);
         } else if (reportName === "monthly") {
             reportTitle.textContent = "Detalle mensual de caja";
@@ -1030,22 +1032,22 @@
                         accountingDate(record).slice(0, 7),
                         record.descripcion,
                         record.cantidad,
-                        formatAccountingAmount(isBs && income ? amount : 0, "Bs."),
-                        formatAccountingAmount(!isBs && income ? amount : 0, "USD"),
-                        formatAccountingAmount(isBs && !income ? amount : 0, "Bs."),
-                        formatAccountingAmount(!isBs && !income ? amount : 0, "USD"),
-                        formatAccountingAmount(amountUsd, "USD"),
+                        formatAccountingNumber(isBs && income ? amount : 0),
+                        formatAccountingNumber(!isBs && income ? amount : 0),
+                        formatAccountingNumber(isBs && !income ? amount : 0),
+                        formatAccountingNumber(!isBs && !income ? amount : 0),
+                        formatAccountingNumber(amountUsd),
                         record.observaciones
                     ]
                 };
             });
             footerValues = [
                 "TOTAL", "", "",
-                formatAccountingAmount(monthlyTotals.incomeBs, "Bs."),
-                formatAccountingAmount(monthlyTotals.incomeUsd, "USD"),
-                formatAccountingAmount(monthlyTotals.expenseBs, "Bs."),
-                formatAccountingAmount(monthlyTotals.expenseUsd, "USD"),
-                formatAccountingAmount(monthlyTotals.totalUsd, "USD"),
+                formatAccountingNumber(monthlyTotals.incomeBs),
+                formatAccountingNumber(monthlyTotals.incomeUsd),
+                formatAccountingNumber(monthlyTotals.expenseBs),
+                formatAccountingNumber(monthlyTotals.expenseUsd),
+                formatAccountingNumber(monthlyTotals.totalUsd),
                 ""
             ];
         } else {
@@ -1088,9 +1090,9 @@
                         currentGroup.month,
                         "TOTAL",
                         "",
-                        formatAccountingAmount(currentGroup.incomeBs, "Bs."),
-                        formatAccountingAmount(currentGroup.incomeUsd, "USD"),
-                        formatAccountingAmount(currentGroup.totalUsd, "USD"),
+                        formatAccountingNumber(currentGroup.incomeBs),
+                        formatAccountingNumber(currentGroup.incomeUsd),
+                        formatAccountingNumber(currentGroup.totalUsd),
                         "",
                         currentGroup.service
                     ]
@@ -1129,9 +1131,9 @@
                         month,
                         record.descripcion,
                         record.cantidad,
-                        formatAccountingAmount(isBs ? amount : 0, "Bs."),
-                        formatAccountingAmount(!isBs ? amount : 0, "USD"),
-                        formatAccountingAmount(amountUsd, "USD"),
+                        formatAccountingNumber(isBs ? amount : 0),
+                        formatAccountingNumber(!isBs ? amount : 0),
+                        formatAccountingNumber(amountUsd),
                         record.observaciones,
                         record.tipo_servicio
                     ]
@@ -1332,9 +1334,9 @@
         const records = getFilteredAccountingRecords();
         const columns = [
             ["id", "ID"], ["fecha", "Fecha"], ["descripcion", "Descripción"], ["cantidad", "Cantidad"],
-            ["monto", "Monto"], ["moneda", "Moneda"], ["tasa_bcv", "Tasa BCV"],
+            ["monto", "Monto (Bs./USD)"], ["moneda", "Moneda"], ["tasa_bcv", "Tasa BCV"],
             ["metodo_pago", "Método"], ["tipo_pago", "Tipo Pago"], ["tipo_servicio", "Servicio"],
-            ["monto_usd", "Monto USD"], ["observaciones", "Observaciones"]
+            ["monto_usd", "Monto total USD"], ["observaciones", "Observaciones"]
         ];
         const lines = [
             "sep=;\r\n" + columns.map(function (column) { return csvField(column[1]); }).join(";")

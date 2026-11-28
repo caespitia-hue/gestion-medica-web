@@ -441,6 +441,15 @@ td {
     white-space: nowrap;
 }
 
+.table-wrap th.column-deposito,
+.table-wrap td.column-deposito {
+    width: 1%;
+    max-width: 76px;
+    padding-right: 8px;
+    padding-left: 8px;
+    text-align: center;
+}
+
 .table-wrap td.description-cell {
     width: 360px;
     max-width: 360px;
